@@ -1,0 +1,233 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 4.1: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Pillar 3: Reusable hardened primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Pillar 2: Validation Blueprints (no existing() or diff() inside helpers)
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'trainerName', 'archetype', 'mentorStyle', 'language',
+          'darkMode', 'badgesCount', 'pokedexCaught', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'trainerName', 'archetype', 'mentorStyle', 'language',
+          'darkMode', 'badgesCount', 'pokedexCaught', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && isValidId(data.uid)
+        && data.trainerName is string && data.trainerName.size() >= 1 && data.trainerName.size() <= 40
+        && data.archetype in ['ace_striker', 'aura_scholar']
+        && data.mentorStyle in ['instinct', 'tactical', 'bond']
+        && data.language in ['en', 'ja', 'es', 'fr']
+        && data.darkMode is bool
+        && data.badgesCount is int && data.badgesCount >= 0 && data.badgesCount <= 16
+        && data.pokedexCaught is int && data.pokedexCaught >= 0 && data.pokedexCaught <= 250
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCloudSaveSlot(data, userId, saveId) {
+      return data.keys().hasAll([
+          'saveId', 'ownerId', 'slotName', 'zoneName', 'badgesCount',
+          'playTimeSec', 'isEncrypted', 'encryptedPayload', 'iv', 'salt',
+          'checksum', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'saveId', 'ownerId', 'slotName', 'zoneName', 'badgesCount',
+          'playTimeSec', 'isEncrypted', 'encryptedPayload', 'iv', 'salt',
+          'checksum', 'createdAt', 'updatedAt'
+        ])
+        && data.saveId is string && data.saveId == saveId && isValidId(data.saveId)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.slotName is string && data.slotName.size() >= 1 && data.slotName.size() <= 64
+        && data.zoneName is string && data.zoneName.size() >= 1 && data.zoneName.size() <= 64
+        && data.badgesCount is int && data.badgesCount >= 0 && data.badgesCount <= 16
+        && data.playTimeSec is int && data.playTimeSec >= 0 && data.playTimeSec <= 10000000
+        && data.isEncrypted is bool
+        && data.encryptedPayload is string && data.encryptedPayload.size() >= 1 && data.encryptedPayload.size() <= 450000
+        && data.iv is string && data.iv.size() >= 8 && data.iv.size() <= 64
+        && data.salt is string && data.salt.size() >= 8 && data.salt.size() <= 64
+        && data.checksum is string && data.checksum.size() >= 8 && data.checksum.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVaultAsset(data, userId, assetId) {
+      return data.keys().hasAll([
+          'assetId', 'ownerId', 'fileName', 'mimeType', 'category',
+          'byteSize', 'encryptedContent', 'iv', 'salt', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'assetId', 'ownerId', 'fileName', 'mimeType', 'category',
+          'byteSize', 'encryptedContent', 'iv', 'salt', 'createdAt', 'updatedAt'
+        ])
+        && data.assetId is string && data.assetId == assetId && isValidId(data.assetId)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 120
+        && data.mimeType is string && data.mimeType.size() >= 1 && data.mimeType.size() <= 80
+        && data.category in ['save_backup', 'battle_log', 'strategy_note', 'export_report']
+        && data.byteSize is int && data.byteSize >= 0 && data.byteSize <= 400000
+        && data.encryptedContent is string && data.encryptedContent.size() >= 1 && data.encryptedContent.size() <= 400000
+        && data.iv is string && data.iv.size() >= 8 && data.iv.size() <= 64
+        && data.salt is string && data.salt.size() >= 8 && data.salt.size() <= 64
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTelemetryEvent(data, userId, eventId) {
+      return data.keys().hasAll([
+          'eventId', 'ownerId', 'eventType', 'zoneId', 'pokemonType',
+          'mentorStyle', 'xpGained', 'durationSec', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'eventId', 'ownerId', 'eventType', 'zoneId', 'pokemonType',
+          'mentorStyle', 'xpGained', 'durationSec', 'createdAt'
+        ])
+        && data.eventId is string && data.eventId == eventId && isValidId(data.eventId)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.eventType in ['battle_win', 'battle_loss', 'catch', 'mentor_choice', 'gym_badge', 'zone_visit']
+        && data.zoneId is string && data.zoneId.size() >= 1 && data.zoneId.size() <= 64
+        && data.pokemonType is string && data.pokemonType.size() >= 1 && data.pokemonType.size() <= 32
+        && data.mentorStyle in ['instinct', 'tactical', 'bond']
+        && data.xpGained is int && data.xpGained >= 0 && data.xpGained <= 100000
+        && data.durationSec is int && data.durationSec >= 0 && data.durationSec <= 86400
+        && data.createdAt is timestamp;
+    }
+
+    function isValidTrainerNotification(data, userId, notifId) {
+      return data.keys().hasAll([
+          'notifId', 'ownerId', 'title', 'message', 'severity', 'read', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'notifId', 'ownerId', 'title', 'message', 'severity', 'read', 'createdAt'
+        ])
+        && data.notifId is string && data.notifId == notifId && isValidId(data.notifId)
+        && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 240
+        && data.severity in ['info', 'warning', 'urgent']
+        && data.read is bool
+        && data.createdAt is timestamp;
+    }
+
+    // Trainer Profile
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'trainerName', 'archetype', 'mentorStyle', 'language',
+          'darkMode', 'badgesCount', 'pokedexCaught', 'updatedAt'
+        ]);
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      // Encrypted Cloud Save Slots
+      match /saves/{saveId} {
+        allow get: if isValidId(userId) && isValidId(saveId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(saveId)
+          && isOwner(userId)
+          && isValidCloudSaveSlot(incoming(), userId, saveId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(saveId)
+          && isOwner(userId)
+          && isValidCloudSaveSlot(incoming(), userId, saveId)
+          && incoming().saveId == existing().saveId
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'slotName', 'zoneName', 'badgesCount', 'playTimeSec', 'isEncrypted',
+            'encryptedPayload', 'iv', 'salt', 'checksum', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(saveId) && isOwner(userId);
+      }
+
+      // Encrypted Trainer Vault
+      match /vault/{assetId} {
+        allow get: if isValidId(userId) && isValidId(assetId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(assetId)
+          && isOwner(userId)
+          && isValidVaultAsset(incoming(), userId, assetId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId) && isValidId(assetId)
+          && isOwner(userId)
+          && isValidVaultAsset(incoming(), userId, assetId)
+          && incoming().assetId == existing().assetId
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'fileName', 'category', 'encryptedContent', 'iv', 'salt', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(assetId) && isOwner(userId);
+      }
+
+      // Engagement Analytics Events (immutable append-only)
+      match /analytics/{eventId} {
+        allow get: if isValidId(userId) && isValidId(eventId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(eventId)
+          && isOwner(userId)
+          && isValidTelemetryEvent(incoming(), userId, eventId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isValidId(userId) && isValidId(eventId) && isOwner(userId);
+      }
+
+      // Real-time Notifications
+      match /notifications/{notifId} {
+        allow get: if isValidId(userId) && isValidId(notifId) && isOwner(userId);
+        allow list: if isValidId(userId) && isOwner(userId) && resource.data.ownerId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(notifId)
+          && isOwner(userId)
+          && isValidTrainerNotification(incoming(), userId, notifId)
+          && incoming().createdAt == request.time;
+        allow update: if isValidId(userId) && isValidId(notifId)
+          && isOwner(userId)
+          && isValidTrainerNotification(incoming(), userId, notifId)
+          && incoming().notifId == existing().notifId
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['read']);
+        allow delete: if isValidId(userId) && isValidId(notifId) && isOwner(userId);
+      }
+    }
+  }
+}

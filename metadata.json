@@ -1,0 +1,6 @@
+{
+  "name": "Pokémon Grand Master Journey",
+  "description": "Open-world Kanto RPG continuation after Ash's World Championship victory, featuring dynamic turn-based combat, full voice acting, branching mentor choices, end-to-end encrypted cloud saves, and cross-platform offline PWA sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,290 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Trainer account metadata and preferences synced across devices.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trainerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "archetype": {
+          "type": "string",
+          "enum": ["ace_striker", "aura_scholar"]
+        },
+        "mentorStyle": {
+          "type": "string",
+          "enum": ["instinct", "tactical", "bond"]
+        },
+        "language": {
+          "type": "string",
+          "enum": ["en", "ja", "es", "fr"]
+        },
+        "darkMode": {
+          "type": "boolean"
+        },
+        "badgesCount": {
+          "type": "integer"
+        },
+        "pokedexCaught": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "trainerName", "archetype", "mentorStyle", "language", "darkMode", "badgesCount", "pokedexCaught", "createdAt", "updatedAt"]
+    },
+    "CloudSaveSlot": {
+      "title": "CloudSaveSlot",
+      "description": "End-to-end AES-GCM-256 encrypted Pokémon Grand Master Journey save slot.",
+      "type": "object",
+      "properties": {
+        "saveId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slotName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "zoneName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "badgesCount": {
+          "type": "integer"
+        },
+        "playTimeSec": {
+          "type": "integer"
+        },
+        "isEncrypted": {
+          "type": "boolean"
+        },
+        "encryptedPayload": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 450000
+        },
+        "iv": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64
+        },
+        "salt": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64
+        },
+        "checksum": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["saveId", "ownerId", "slotName", "zoneName", "badgesCount", "playTimeSec", "isEncrypted", "encryptedPayload", "iv", "salt", "checksum", "createdAt", "updatedAt"]
+    },
+    "VaultAsset": {
+      "title": "VaultAsset",
+      "description": "Encrypted file or tactical battle report stored in the Trainer Vault.",
+      "type": "object",
+      "properties": {
+        "assetId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "mimeType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["save_backup", "battle_log", "strategy_note", "export_report"]
+        },
+        "byteSize": {
+          "type": "integer"
+        },
+        "encryptedContent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400000
+        },
+        "iv": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64
+        },
+        "salt": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["assetId", "ownerId", "fileName", "mimeType", "category", "byteSize", "encryptedContent", "iv", "salt", "createdAt", "updatedAt"]
+    },
+    "TelemetryEvent": {
+      "title": "TelemetryEvent",
+      "description": "Gameplay engagement telemetry event for analytics charts and filtering.",
+      "type": "object",
+      "properties": {
+        "eventId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["battle_win", "battle_loss", "catch", "mentor_choice", "gym_badge", "zone_visit"]
+        },
+        "zoneId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "pokemonType": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "mentorStyle": {
+          "type": "string",
+          "enum": ["instinct", "tactical", "bond"]
+        },
+        "xpGained": {
+          "type": "integer"
+        },
+        "durationSec": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["eventId", "ownerId", "eventType", "zoneId", "pokemonType", "mentorStyle", "xpGained", "durationSec", "createdAt"]
+    },
+    "TrainerNotification": {
+      "title": "TrainerNotification",
+      "description": "Real-time alert and sync notification for the authenticated trainer.",
+      "type": "object",
+      "properties": {
+        "notifId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["info", "warning", "urgent"]
+        },
+        "read": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["notifId", "ownerId", "title", "message", "severity", "read", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private trainer profile document strictly scoped to userId."
+    },
+    "/users/{userId}/saves/{saveId}": {
+      "schema": { "$ref": "#/entities/CloudSaveSlot" },
+      "description": "Encrypted cloud save slots owned by userId."
+    },
+    "/users/{userId}/vault/{assetId}": {
+      "schema": { "$ref": "#/entities/VaultAsset" },
+      "description": "Encrypted uploaded documents and exported battle reports owned by userId."
+    },
+    "/users/{userId}/analytics/{eventId}": {
+      "schema": { "$ref": "#/entities/TelemetryEvent" },
+      "description": "Immutable gameplay engagement events owned by userId."
+    },
+    "/users/{userId}/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/TrainerNotification" },
+      "description": "Real-time trainer alerts and sync notifications owned by userId."
+    }
+  }
+}
